@@ -41,7 +41,7 @@ class PHPExceptionTest
         return [
             (new Booleans($result))->assertTrue(),
             (new Integers($this->handler->getHandleCount()))->assertEquals(1),
-            (new Objects($this->handler->getLastHandled()))->assertInstanceOf(\ErrorException::class),
+            (new Objects($this->handler->getLastHandled()))->assertInstanceOf(\Lucinda\STDERR\PHPErrorException::class),
             (new Strings($this->handler->getLastHandled()->getMessage()))->assertEquals("non fatal")
         ];
     }
@@ -71,7 +71,9 @@ PHP;
 
         return [
             (new Strings($payload["mode"] ?? ""))->assertEquals("fatal"),
-            (new Strings($payload["class"] ?? ""))->assertEquals(\ErrorException::class),
+            (new Strings($payload["class"] ?? ""))->assertEquals(
+                \Lucinda\STDERR\PHPErrorException::class
+            ),
             (new Strings($payload["message"] ?? ""))->assertContains("fatal shutdown"),
             (new Strings((string) $output))->assertContains("fatal shutdown")
         ];

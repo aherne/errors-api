@@ -55,7 +55,7 @@ class PHPException
             return false;
         }
 
-        $e = new \ErrorException($message, 0, $errorNumber, $file, $line);
+        $e = new PHPErrorException($message, 0, $errorNumber, $file, $line);
         self::$errorHandler->handle($e);
         return true;
     }
@@ -72,7 +72,7 @@ class PHPException
             return;
         }
 
-        $e = new \ErrorException($error['message'], 0, $error['type'], $error['file'], $error['line']);
+        $e = new PHPErrorException($error['message'], 0, $error['type'], $error['file'], $error['line']);
         self::$errorHandler->handleFatal($e);
     }
 }
