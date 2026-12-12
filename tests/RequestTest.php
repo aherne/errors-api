@@ -20,7 +20,11 @@ class RequestTest
     {
         $this->route = new RouteInfo(
             new Element(
-                simplexml_load_string('<route id="default" view="default" http_status="500" error_type="LOGICAL" exit_code="7"/>')
+                simplexml_load_string(
+                    '<route id="default" view="default" ' .
+                        'http_status="500" error_type="LOGICAL" ' .
+                        'exit_code="7"/>'
+                )
             )
         );
         $this->exception = new FixtureException("fixture");
@@ -30,18 +34,30 @@ class RequestTest
     public function getRoute()
     {
         return [
-            (new Objects($this->object->getRoute()))->assertInstanceOf(RouteInfo::class),
-            (new Strings($this->object->getRoute()->getID()))->assertEquals("default"),
-            (new Integers(spl_object_id($this->object->getRoute())))->assertEquals(spl_object_id($this->route))
+            (new Objects(
+                $this->object->getRoute()
+            ))->assertInstanceOf(RouteInfo::class),
+            (new Strings(
+                $this->object->getRoute()->getID()
+            ))->assertEquals("default"),
+            (new Integers(
+                spl_object_id($this->object->getRoute())
+            ))->assertEquals(spl_object_id($this->route))
         ];
     }
 
     public function getException()
     {
         return [
-            (new Objects($this->object->getException()))->assertInstanceOf(\Throwable::class),
-            (new Strings($this->object->getException()->getMessage()))->assertEquals("fixture"),
-            (new Integers(spl_object_id($this->object->getException())))->assertEquals(spl_object_id($this->exception))
+            (new Objects(
+                $this->object->getException()
+            ))->assertInstanceOf(\Throwable::class),
+            (new Strings(
+                $this->object->getException()->getMessage()
+            ))->assertEquals("fixture"),
+            (new Integers(
+                spl_object_id($this->object->getException())
+            ))->assertEquals(spl_object_id($this->exception))
         ];
     }
 }

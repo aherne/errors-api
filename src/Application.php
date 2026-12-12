@@ -8,13 +8,12 @@ use Lucinda\STDERR\XmlTags\ResolverInfo;
 use Lucinda\STDERR\XmlTags\RouteInfo;
 
 /**
- * Detects settings necessary to configure MVC Errors API based on contents of XML file and development environment:
- * - default content types of rendered response
- * - location of controllers that map exceptions thrown
- * - location of views that map exceptions thrown
- * - possible objects to use in reporting error to
- * - possible objects to use in rendering response
- * - possible routes that map controllers/views to exception
+ * Detects settings necessary to configure MVC Errors API based on contents of
+ * XML file and development environment: - default content types of rendered
+ * response - location of controllers that map exceptions thrown - location of
+ * views that map exceptions thrown - possible objects to use in reporting error
+ * to - possible objects to use in rendering response - possible routes that map
+ * controllers/views to exception
  */
 class Application extends \Lucinda\MVC\Application
 {

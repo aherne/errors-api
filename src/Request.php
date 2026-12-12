@@ -10,13 +10,19 @@ use Lucinda\STDERR\XmlTags\RouteInfo;
  */
 class Request implements Facet
 {
+    /**
+     * Configured route used to dispatch this request
+     */
     private RouteInfo $route;
+    /**
+     * Failure being rendered, wrapped or inspected
+     */
     private \Throwable $exception;
 
     /**
      * Detects route based on exception handled.
      *
-     * @param RouteInfo      $route     Matching route information detected from XML
+     * @param RouteInfo $route Matching route information detected from XML
      * @param \Throwable $exception Error "request" that fed STDERR stream
      */
     public function __construct(RouteInfo $route, \Throwable $exception)
@@ -28,7 +34,7 @@ class Request implements Facet
     /**
      * Detects route based on exception handled.
      *
-     * @param RouteInfo $route
+     * @param RouteInfo $route Configured route used to dispatch this request
      */
     private function setRoute(RouteInfo $route): void
     {
@@ -38,7 +44,7 @@ class Request implements Facet
     /**
      * Gets route that matches exception received.
      *
-     * @return RouteInfo
+     * @return RouteInfo Configured route used to dispatch this request
      */
     public function getRoute(): RouteInfo
     {

@@ -2,12 +2,18 @@
 
 namespace Lucinda\STDERR;
 
-use \Lucinda\MVC\Facet;
+use Lucinda\MVC\Facet;
 
 /**
- * Blueprint for a user-defined class that decides if it is safe to show errors on screen
+ * Blueprint for a user-defined class that decides if it is safe to show errors
+ * on screen
  */
 interface DisplayErrors extends Facet
 {
-    function shouldDisplayErrors(): bool;
+    /**
+     * Determines whether error responses may include diagnostic details
+     *
+     * @return bool True when diagnostic details may appear in error responses
+     */
+    public function shouldDisplayErrors(): bool;
 }

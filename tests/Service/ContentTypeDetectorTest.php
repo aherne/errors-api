@@ -14,12 +14,16 @@ class ContentTypeDetectorTest
         $resolverInfo = new ResolverInfo(
             new Element(
                 simplexml_load_string(
-                    '<resolver format="txt" content_type="text/plain" charset="UTF-8" class="Test\Lucinda\STDERR\Support\PlainTextViewResolver"/>'
+                    '<resolver format="txt" content_type="text/plain" ' .
+                        'charset="UTF-8" class="Test\Lucinda\STDERR\Support' .
+                        '\PlainTextViewResolver"/>'
                 )
             )
         );
         $object = new ContentTypeDetector($resolverInfo);
 
-        return (new Strings($object->getContentType()))->assertEquals("text/plain; charset=UTF-8");
+        return (new Strings(
+            $object->getContentType()
+        ))->assertEquals("text/plain; charset=UTF-8");
     }
 }

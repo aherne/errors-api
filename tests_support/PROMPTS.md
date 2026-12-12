@@ -3,7 +3,7 @@
 ## Build Lucinda Tests
 
 ```text
-Read `src`, compare against `tests_old` if present, and implement the generated empty tests in `tests` using `lucinda/unit-testing` validators only. Each test method must return a `Result` or `Result[]`. Add fixtures/mocks if needed under `tests/`, run `php test.php`, and fix failures or small blocking source issues.
+Read `src`, compare against `tests_old` if present, and implement the generated empty tests in `tests` using `lucinda/unit-testing` validators only. Each test method must return a `Result` or `Result[]`. Put documented utilities and mocks under `tests_support/` with a `Support` namespace, and static fixtures under `tests_config/`, run `php test.php`, and fix failures or small blocking source issues.
 ```
 
 ## Review Existing Lucinda Tests
@@ -21,7 +21,7 @@ Use `tests_old/` only as behavioral intent. Rewrite the generated tests in `test
 ## Rebuild README From Source
 
 ```text
-Read the current `README.md`, then inspect the actual code in `src/` and the active tests/fixtures so the documentation matches the real API instead of historical behavior.
+Read the current `README.md`, then inspect the actual code in `src/` and the active tests_config/fixtures so the documentation matches the real API instead of historical behavior.
 
 Before rewriting, suggest a better README structure for this repository type. Then rewrite `README.md` around responsibilities and integration flow, not around outdated class dumps.
 

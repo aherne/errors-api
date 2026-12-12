@@ -63,7 +63,7 @@ return new Result($value == "expected");
 - One test method may return multiple `Result` objects when validating multiple expectations.
 - Keep setup local to the test unless reuse clearly helps.
 - Use fixtures for XML/filesystem-heavy behavior.
-- Use support classes under `tests/Support` for stubs, fake controllers, fake listeners, fake resolvers, and fake facets.
+- Use support classes under `tests_support` for stubs, fake controllers, fake listeners, fake resolvers, and fake facets.
 - For exit-producing code, run it in a subprocess instead of invoking it inline when needed.
 - For private state that cannot be asserted otherwise, reflection is acceptable, but prefer observable behavior first.
 
@@ -100,7 +100,7 @@ Read `src`, compare against `tests_old` if present, and implement the generated 
 
 ## Repo Conventions Used Here
 
-- Fixtures live in `tests/fixtures`
-- Support doubles live in `tests/Support`
+- Fixtures live in `tests_config/fixtures`
+- Support doubles live in `tests_support`
 - Generated tests in `tests/` should be filled, not replaced with another framework
 - `php test.php` is the final verification command

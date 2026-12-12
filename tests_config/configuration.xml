@@ -2,7 +2,7 @@
 <!DOCTYPE xml>
 <xml>
   <application default_route="default" default_format="html" version="1.0.0">
-    <paths views="tests/mocks/views"/>
+    <paths views="tests_config/views"/>
   </application>
   <resolvers>
     <resolver format="html" content_type="text/html" class="Test\Lucinda\STDERR\mocks\Resolvers\Html" charset="UTF-8"/>

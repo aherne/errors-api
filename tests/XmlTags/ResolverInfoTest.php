@@ -15,7 +15,9 @@ class ResolverInfoTest
         $this->object = new ResolverInfo(
             new Element(
                 simplexml_load_string(
-                    '<resolver format="txt" content_type="text/plain" charset="UTF-8" class="Test\Lucinda\STDERR\Support\PlainTextViewResolver"/>'
+                    '<resolver format="txt" content_type="text/plain" ' .
+                        'charset="UTF-8" class="Test\Lucinda\STDERR\Support' .
+                        '\PlainTextViewResolver"/>'
                 )
             )
         );
@@ -23,11 +25,15 @@ class ResolverInfoTest
 
     public function getContentType()
     {
-        return (new Strings($this->object->getContentType()))->assertEquals("text/plain");
+        return (new Strings(
+            $this->object->getContentType()
+        ))->assertEquals("text/plain");
     }
 
     public function getCharacterEncoding()
     {
-        return (new Strings($this->object->getCharacterEncoding()))->assertEquals("UTF-8");
+        return (new Strings(
+            $this->object->getCharacterEncoding()
+        ))->assertEquals("UTF-8");
     }
 }

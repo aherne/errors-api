@@ -14,7 +14,9 @@ class ApplicationTest
 
     public function __construct()
     {
-        $this->object = new Application(__DIR__."/fixtures/root.xml");
+        $this->object = new Application(
+            dirname(__DIR__) . '/tests_config/fixtures/root.xml'
+        );
     }
 
     public function getApplicationInfo()
@@ -22,19 +24,29 @@ class ApplicationTest
         $applicationInfo = $this->object->getApplicationInfo();
 
         return [
-            (new Strings($applicationInfo->getDefaultRoute()))->assertEquals("default"),
-            (new Strings($applicationInfo->getDefaultFormat()))->assertEquals("txt"),
-            (new Strings($applicationInfo->getViewsFolder()))->assertEquals("tests/fixtures/views")
+            (new Strings(
+                $applicationInfo->getDefaultRoute()
+            ))->assertEquals("default"),
+            (new Strings(
+                $applicationInfo->getDefaultFormat()
+            ))->assertEquals("txt"),
+            (new Strings(
+                $applicationInfo->getViewsFolder()
+            ))->assertEquals("tests_config/fixtures/views")
         ];
     }
 
     public function getResolvers()
     {
-        return (new Objects($this->object->getResolvers("txt")))->assertInstanceOf(ResolverInfo::class);
+        return (new Objects(
+            $this->object->getResolvers("txt")
+        ))->assertInstanceOf(ResolverInfo::class);
     }
 
     public function getRoutes()
     {
-        return (new Objects($this->object->getRoutes("default")))->assertInstanceOf(RouteInfo::class);
+        return (new Objects(
+            $this->object->getRoutes("default")
+        ))->assertInstanceOf(RouteInfo::class);
     }
 }

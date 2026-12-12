@@ -1,8 +1,18 @@
 # Lucinda STDERR MVC
 
-`lucinda/errors-mvc` is a PHP 8.1+ library that turns uncaught exceptions and PHP errors into MVC-style error responses.
+`lucinda/errors-mvc` is a PHP 8.1+ library that turns uncaught exceptions and
+PHP errors into MVC-style error responses.
 
-It registers a front controller for the STDERR side of an application, reports the failure, selects a configured route and resolver, and writes either an HTTP response or a CLI STDERR response.
+It registers a front controller for the STDERR side of an application, reports
+the failure, selects a configured route and resolver, and writes either an HTTP
+response or a CLI STDERR response.
+
+## Basic input and output
+
+![Error response lifecycle.](docs/diagrams/readme-flow.svg)
+
+FrontController registers PHP error boundaries, classifies failures through XML
+routes, reports them and resolves an HTTP or console error response.
 
 ## Contents
 
@@ -20,7 +30,7 @@ It registers a front controller for the STDERR side of an application, reports t
 The package centers on [`FrontController`](src/FrontController.php), which:
 
 - registers exception, error, and shutdown handlers
-- converts non-fatal and fatal PHP errors into `ErrorException` instances
+- converts non-fatal and fatal PHP errors into `Lucinda\STDERR\Exceptions\PHPErrorException` instances
 - loads application, route, and resolver metadata from XML
 - reports the original exception through an injected reporter service
 - exposes a `DisplayErrors` facet to downstream injected services
@@ -28,7 +38,8 @@ The package centers on [`FrontController`](src/FrontController.php), which:
 - optionally runs a controller before resolving the final view
 - falls back to an injected fatal resolver if the normal error pipeline fails
 
-This package depends on `lucinda/abstract_mvc`, so routes, views, and resolvers follow Lucinda MVC conventions where applicable.
+This package depends on `lucinda/abstract_mvc`, so routes, views, and resolvers
+follow Lucinda MVC conventions where applicable.
 
 ## Runtime Flow
 
@@ -48,7 +59,8 @@ The normal handling path in [`FrontController`](src/FrontController.php) is:
 10. If a view is available, the configured view resolver renders the body.
 11. The response is executed.
 
-If the pipeline itself throws, `handleFatal()` reports that failure too and uses the injected `FatalErrorResolver` to generate a last-resort body.
+If the pipeline itself throws, `handleFatal()` reports that failure too and uses
+the injected `FatalErrorResolver` to generate a last-resort body.
 
 ## Install
 
@@ -108,34 +120,37 @@ The current tests use a split root XML file:
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xml>
 <xml>
-  <application ref="tests/fixtures/application"/>
-  <resolvers ref="tests/fixtures/resolvers"/>
-  <routes ref="tests/fixtures/routes"/>
+  <application ref="tests_config/fixtures/application"/>
+  <resolvers ref="tests_config/fixtures/resolvers"/>
+  <routes ref="tests_config/fixtures/routes"/>
 </xml>
 ```
 
 ### `application`
 
-Example from [`tests/fixtures/application.xml`](tests/fixtures/application.xml):
+Example from
+[`tests_config/fixtures/application.xml`](tests_config/fixtures/application.xml):
 
 ```xml
 <application
   default_route="default"
   default_format="txt"
-  views_folder="tests/fixtures/views"
+  views_folder="tests_config/fixtures/views"
   views_extension="txt"
   version="1.0.0"
 />
 ```
 
-Important behavior enforced by [`ValidatedRequest`](src/Service/ValidatedRequest.php):
+Important behavior enforced by
+[`ValidatedRequest`](src/Service/ValidatedRequest.php):
 
 - `default_route` must match a real route, otherwise handling fails
 - `default_format` should match a real resolver, or the package falls back to it when an override format is unknown
 
 ### `resolvers`
 
-Example from [`tests/fixtures/resolvers.xml`](tests/fixtures/resolvers.xml):
+Example from
+[`tests_config/fixtures/resolvers.xml`](tests_config/fixtures/resolvers.xml):
 
 ```xml
 <resolvers>
@@ -161,11 +176,14 @@ Current resolver requirements:
 - `content_type` is mandatory in this package
 - `charset` is optional
 
-[`ContentTypeDetector`](src/Service/ContentTypeDetector.php) combines `content_type` and `charset` into the outgoing `Content-Type` header for HTTP responses.
+[`ContentTypeDetector`](src/Service/ContentTypeDetector.php) combines
+`content_type` and `charset` into the outgoing `Content-Type` header for HTTP
+responses.
 
 ### `routes`
 
-Example from [`tests/fixtures/routes.xml`](tests/fixtures/routes.xml):
+Example from
+[`tests_config/fixtures/routes.xml`](tests_config/fixtures/routes.xml):
 
 ```xml
 <routes>
@@ -195,13 +213,15 @@ Current route behavior:
 - `error_type` is mandatory and validated against [`ErrorType`](src/ErrorType.php)
 - `exit_code` defaults to `1` and is used for CLI responses
 
-Route matching is exact by exception class name. If no direct route exists, the configured default route is used.
+Route matching is exact by exception class name. If no direct route exists, the
+configured default route is used.
 
 ## Extension Points
 
 ### `ErrorReporter`
 
-[`ErrorReporter`](src/ErrorReporter.php) is injected into `FrontController` and is called for both normal and fatal handling:
+[`ErrorReporter`](src/ErrorReporter.php) is injected into `FrontController` and
+is called for both normal and fatal handling:
 
 ```php
 interface ErrorReporter
@@ -210,11 +230,13 @@ interface ErrorReporter
 }
 ```
 
-Use this to forward failures to logs, observability tooling, or external reporting services.
+Use this to forward failures to logs, observability tooling, or external
+reporting services.
 
 ### `FatalErrorResolver`
 
-[`FatalErrorResolver`](src/FatalErrorResolver.php) is the emergency renderer used when the standard MVC path fails:
+[`FatalErrorResolver`](src/FatalErrorResolver.php) is the emergency renderer
+used when the standard MVC path fails:
 
 ```php
 interface FatalErrorResolver
@@ -227,7 +249,8 @@ It must return a final response body string.
 
 ### `DisplayErrors`
 
-[`DisplayErrors`](src/DisplayErrors.php) is also injected into `FrontController`:
+[`DisplayErrors`](src/DisplayErrors.php) is also injected into
+`FrontController`:
 
 ```php
 interface DisplayErrors extends \Lucinda\MVC\Facet
@@ -236,24 +259,32 @@ interface DisplayErrors extends \Lucinda\MVC\Facet
 }
 ```
 
-`FrontController` adds this object to the Lucinda MVC facet registry before route handling, so controllers, resolvers, and other injected services can make a centralized decision about whether detailed errors should be shown.
+`FrontController` adds this object to the Lucinda MVC facet registry before
+route handling, so controllers, resolvers, and other injected services can make
+a centralized decision about whether detailed errors should be shown.
 
 ### Route Controllers
 
-Routes can still point to a `controller` class, but this package no longer provides a dedicated STDERR controller base class.
+Routes can still point to a `controller` class, but this package no longer
+provides a dedicated STDERR controller base class.
 
-Instead, route controllers are resolved through Lucinda MVC dependency injection. In practice, that means the class can depend on registered facets such as:
+Instead, route controllers are resolved through Lucinda MVC dependency
+injection. In practice, that means the class can depend on registered facets
+such as:
 
 - [`Application`](src/Application.php)
 - [`Request`](src/Request.php)
 - `Lucinda\MVC\Response`
 - [`DisplayErrors`](src/DisplayErrors.php)
 
-If your controller is `ViewAware`, `FrontController` uses the returned view. Otherwise it just calls `run()` for side effects on the response.
+If your controller is `ViewAware`, `FrontController` uses the returned view.
+Otherwise it just calls `run()` for side effects on the response.
 
 ### View Resolvers
 
-Resolver classes are regular Lucinda MVC view resolvers. The test fixture [`tests/Support/PlainTextViewResolver.php`](tests/Support/PlainTextViewResolver.php) shows the expected shape:
+Resolver classes are regular Lucinda MVC view resolvers. The test fixture
+[`tests_support/PlainTextViewResolver.php`](tests_support/PlainTextViewResolver.php)
+shows the expected shape:
 
 ```php
 use Lucinda\MVC\Response\View;
@@ -276,6 +307,17 @@ class PlainTextViewResolver implements ViewResolver
 - [`ErrorType`](src/ErrorType.php): route-level classification enum with `NONE`, `SERVER`, `CLIENT`, `SYNTAX`, and `LOGICAL`
 - [`RouteInfo`](src/XmlTags/RouteInfo.php): extends Lucinda MVC route metadata with `http_status`, `error_type`, and `exit_code`
 - [`ResolverInfo`](src/XmlTags/ResolverInfo.php): extends resolver metadata with `content_type` and `charset`
+
+## Exceptions
+
+Owned failures use `Lucinda\STDERR\Exceptions\PHPErrorException` for converted
+PHP errors and `Lucinda\STDERR\Exceptions\Service\ValidationFailedException` for
+invalid error-route selection. Shared MVC configuration and rendering failures
+retain their named exception types.
+
+Routes select exception classes using fully qualified names, including the
+`Exceptions` segment. The generic default route remains the application's
+fallback for its own unclassified failures.
 
 ## Testing
 

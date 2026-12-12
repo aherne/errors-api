@@ -23,34 +23,60 @@ class PHPExceptionTest
     {
         PHPException::setErrorHandler($this->handler);
 
-        return (new Objects(PHPException::getErrorHandler()))->assertInstanceOf(RecordingErrorHandler::class);
+        return (new Objects(
+            PHPException::getErrorHandler()
+        ))->assertInstanceOf(RecordingErrorHandler::class);
     }
 
     public function getErrorHandler()
     {
         PHPException::setErrorHandler($this->handler);
 
-        return (new Integers(spl_object_id(PHPException::getErrorHandler())))->assertEquals(spl_object_id($this->handler));
+        return (new Integers(
+            spl_object_id(PHPException::getErrorHandler())
+        ))->assertEquals(spl_object_id($this->handler));
     }
 
     public function nonFatalError()
     {
         PHPException::setErrorHandler($this->handler);
-        $result = PHPException::nonFatalError(E_USER_WARNING, "non fatal", __FILE__, __LINE__);
+        $result = PHPException::nonFatalError(
+            E_USER_WARNING,
+            "non fatal",
+            __FILE__,
+            __LINE__
+        );
 
         return [
             (new Booleans($result))->assertTrue(),
             (new Integers($this->handler->getHandleCount()))->assertEquals(1),
-            (new Objects($this->handler->getLastHandled()))->assertInstanceOf(\Lucinda\STDERR\PHPErrorException::class),
-            (new Strings($this->handler->getLastHandled()->getMessage()))->assertEquals("non fatal")
+            (new Objects(
+                $this->handler->getLastHandled()
+            ))->assertInstanceOf(
+                \Lucinda\STDERR\Exceptions\PHPErrorException::class
+            ),
+            (new Strings(
+                $this->handler->getLastHandled()->getMessage()
+            ))->assertEquals("non fatal")
         ];
     }
 
     public function fatalError()
     {
-        $outputFile = sys_get_temp_dir()."/php-exception-fatal-".uniqid("", true).".json";
+        $outputFile = sys_get_temp_dir() . "/php-exception-fatal-" . uniqid(
+            "",
+            true
+        ) . ".json";
         $bootstrap = <<<'PHP'
-require getcwd()."/vendor/autoload.php";
+$autoloadDirectory = getcwd();
+while (!is_file($autoloadDirectory . '/vendor/autoload.php')) {
+    $autoloadParent = dirname($autoloadDirectory);
+    if ($autoloadParent === $autoloadDirectory) {
+        throw new \RuntimeException('Composer autoloader not found');
+    }
+    $autoloadDirectory = $autoloadParent;
+}
+require $autoloadDirectory . '/vendor/autoload.php';
 \Lucinda\STDERR\PHPException::setErrorHandler(
     new \Test\Lucinda\STDERR\Support\FileRecordingErrorHandler($argv[1])
 );
@@ -59,11 +85,11 @@ trigger_error("fatal shutdown", E_USER_ERROR);
 PHP;
         $output = shell_exec(
             escapeshellarg(PHP_BINARY)
-            ." -r "
-            .escapeshellarg($bootstrap)
-            ." "
-            .escapeshellarg($outputFile)
-            ." 2>&1"
+            . " -r "
+            . escapeshellarg($bootstrap)
+            . " "
+            . escapeshellarg($outputFile)
+            . " 2>&1"
         );
         $payload = json_decode((string) file_get_contents($outputFile), true);
 
@@ -72,9 +98,11 @@ PHP;
         return [
             (new Strings($payload["mode"] ?? ""))->assertEquals("fatal"),
             (new Strings($payload["class"] ?? ""))->assertEquals(
-                \Lucinda\STDERR\PHPErrorException::class
+                \Lucinda\STDERR\Exceptions\PHPErrorException::class
             ),
-            (new Strings($payload["message"] ?? ""))->assertContains("fatal shutdown"),
+            (new Strings(
+                $payload["message"] ?? ""
+            ))->assertContains("fatal shutdown"),
             (new Strings((string) $output))->assertContains("fatal shutdown")
         ];
     }

@@ -9,6 +9,7 @@ use Lucinda\UnitTest\Validator\Strings;
 use Test\Lucinda\STDERR\Support\RecordingDisplayErrors;
 use Test\Lucinda\STDERR\Support\RecordingFatalErrorResolver;
 use Test\Lucinda\STDERR\Support\RecordingReporter;
+use Test\Lucinda\STDERR\Support\FixtureException;
 
 class FrontControllerTest
 {
@@ -23,7 +24,7 @@ class FrontControllerTest
         $this->emergencyResolver = new RecordingFatalErrorResolver();
         $this->displayErrors = new RecordingDisplayErrors();
         $this->object = new FrontController(
-            __DIR__."/fixtures/root.xml",
+            dirname(__DIR__) . '/tests_config/fixtures/root.xml',
             getcwd(),
             $this->reporter,
             $this->emergencyResolver,
@@ -36,7 +37,9 @@ class FrontControllerTest
         $this->object->setDisplayFormat("json");
         $property = new \ReflectionProperty($this->object, "displayFormat");
 
-        return (new Strings((string) $property->getValue($this->object)))->assertEquals("json");
+        return (new Strings(
+            (string) $property->getValue($this->object)
+        ))->assertEquals("json");
     }
 
     public function displayErrorsDependency()
@@ -44,22 +47,37 @@ class FrontControllerTest
         $property = new \ReflectionProperty($this->object, "displayErrors");
 
         return [
-            (new Objects($property->getValue($this->object)))->assertInstanceOf(RecordingDisplayErrors::class),
-            (new Integers(spl_object_id($property->getValue($this->object))))->assertEquals(spl_object_id($this->displayErrors))
+            (new Objects(
+                $property->getValue($this->object)
+            ))->assertInstanceOf(RecordingDisplayErrors::class),
+            (new Integers(
+                spl_object_id($property->getValue($this->object))
+            ))->assertEquals(spl_object_id($this->displayErrors))
         ];
     }
 
     public function handle()
     {
-        $outputFile = sys_get_temp_dir()."/front-controller-handle-".uniqid("", true).".json";
+        $outputFile = sys_get_temp_dir() . "/front-controller-handle-" . uniqid(
+            "",
+            true
+        ) . ".json";
         $bootstrap = <<<'PHP'
-require getcwd()."/vendor/autoload.php";
+$autoloadDirectory = getcwd();
+while (!is_file($autoloadDirectory . '/vendor/autoload.php')) {
+    $autoloadParent = dirname($autoloadDirectory);
+    if ($autoloadParent === $autoloadDirectory) {
+        throw new \RuntimeException('Composer autoloader not found');
+    }
+    $autoloadDirectory = $autoloadParent;
+}
+require $autoloadDirectory . '/vendor/autoload.php';
 
 $reporter = new \Test\Lucinda\STDERR\Support\RecordingReporter();
 $resolver = new \Test\Lucinda\STDERR\Support\RecordingFatalErrorResolver();
 $displayErrors = new \Test\Lucinda\STDERR\Support\RecordingDisplayErrors();
 $controller = new \Lucinda\STDERR\FrontController(
-    getcwd()."/tests/fixtures/root.xml",
+    getcwd()."/tests_config/fixtures/root.xml",
     getcwd(),
     $reporter,
     $resolver,
@@ -77,18 +95,24 @@ file_put_contents(
 PHP;
         shell_exec(
             escapeshellarg(PHP_BINARY)
-            ." -r "
-            .escapeshellarg($bootstrap)
-            ." "
-            .escapeshellarg($outputFile)
-            ." 2>/dev/null"
+            . " -r "
+            . escapeshellarg($bootstrap)
+            . " "
+            . escapeshellarg($outputFile)
+            . " 2>/dev/null"
         );
         $payload = json_decode((string) file_get_contents($outputFile), true);
         @unlink($outputFile);
 
         return [
-            (new Integers((int) ($payload["report_count"] ?? 0)))->assertEquals(1),
-            (new Strings($payload["error_class"] ?? ""))->assertEquals(\Test\Lucinda\STDERR\Support\NotFoundException::class),
+            (new Integers(
+                (int) ($payload["report_count"] ?? 0)
+            ))->assertEquals(1),
+            (new Strings(
+                $payload["error_class"] ?? ""
+            ))->assertEquals(
+                \Test\Lucinda\STDERR\Support\NotFoundException::class
+            ),
             (new Integers((int) ($payload["exit_code"] ?? 0)))->assertEquals(4)
         ];
     }
@@ -96,14 +120,20 @@ PHP;
     public function handleFatal()
     {
         $exception = new \RuntimeException("fatal");
-        $previous = new \Test\Lucinda\STDERR\Support\FixtureException("root cause");
+        $previous = new FixtureException("root cause");
         $this->object->handleFatal($exception, $previous);
 
         return [
             (new Integers($this->reporter->getCount()))->assertEquals(1),
-            (new Objects($this->reporter->getLastError()))->assertInstanceOf(\RuntimeException::class),
-            (new Strings($this->reporter->getLastPrevious()?->getMessage() ?? ""))->assertEquals("root cause"),
-            (new Integers($this->emergencyResolver->getCount()))->assertEquals(1)
+            (new Objects(
+                $this->reporter->getLastError()
+            ))->assertInstanceOf(\RuntimeException::class),
+            (new Strings(
+                $this->reporter->getLastPrevious()?->getMessage() ?? ""
+            ))->assertEquals("root cause"),
+            (new Integers(
+                $this->emergencyResolver->getCount()
+            ))->assertEquals(1)
         ];
     }
 

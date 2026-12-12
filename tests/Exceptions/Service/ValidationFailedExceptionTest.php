@@ -1,8 +1,8 @@
 <?php
 
-namespace Test\Lucinda\STDERR\Service;
+namespace Test\Lucinda\STDERR\Exceptions\Service;
 
-use Lucinda\STDERR\Service\ValidationFailedException;
+use Lucinda\STDERR\Exceptions\Service\ValidationFailedException;
 use Lucinda\UnitTest\Validator\Objects;
 use Lucinda\UnitTest\Validator\Strings;
 
@@ -14,7 +14,9 @@ class ValidationFailedExceptionTest
 
         return [
             (new Objects($exception))->assertInstanceOf(\Exception::class),
-            (new Strings($exception->getMessage()))->assertEquals("validation failed")
+            (new Strings(
+                $exception->getMessage()
+            ))->assertEquals("validation failed")
         ];
     }
 }
