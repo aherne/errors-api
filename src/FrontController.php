@@ -5,7 +5,9 @@ namespace Lucinda\STDERR;
 use Lucinda\MVC\Response\Basic as Response;
 use Lucinda\MVC\Exceptions\ConfigurationException;
 use Lucinda\MVC\Controller\ViewAware;
+use Lucinda\MVC\Facet;
 use Lucinda\MVC\FacetRegistry;
+use Lucinda\MVC\Exceptions\FacetException;
 use Lucinda\MVC\ReflectionInjector;
 use Lucinda\MVC\Response\HttpStatus;
 use Lucinda\MVC\Response\View;
@@ -103,6 +105,22 @@ final class FrontController implements ErrorHandler
         );
 
         $this->startListening();
+    }
+
+    /**
+     * Registers an already hydrated application facet for constructor injection
+     *
+     * The registry retains the original instance under its concrete class name.
+     * Register immediately after construction, before handling an exception.
+     * An existing registration cannot be replaced.
+     *
+     * @param Facet $facet Existing application dependency shared by this flow
+     * @return void
+     * @throws FacetException If the concrete facet type is already registered
+     */
+    public function addFacet(Facet $facet): void
+    {
+        $this->facetRegistry->put($facet);
     }
 
     /**

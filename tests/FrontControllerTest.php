@@ -2,6 +2,9 @@
 
 namespace Test\Lucinda\STDERR;
 
+use Lucinda\MVC\Exceptions\FacetException;
+use Lucinda\STDERR\Application;
+use Lucinda\UnitTest\Result;
 use Lucinda\STDERR\FrontController;
 use Lucinda\UnitTest\Validator\Integers;
 use Lucinda\UnitTest\Validator\Objects;
@@ -17,6 +20,34 @@ class FrontControllerTest
     private RecordingReporter $reporter;
     private RecordingFatalErrorResolver $emergencyResolver;
     private RecordingDisplayErrors $displayErrors;
+
+    public function addFacet(): array
+    {
+        $path = dirname(__DIR__) . '/tests_config/fixtures/root.xml';
+        $facet = (new Application($path))->getApplicationInfo();
+        $this->object->addFacet($facet);
+        $injector = (new \ReflectionProperty(
+            $this->object,
+            'reflectionInjector'
+        ))->getValue($this->object);
+        $registry = (new \ReflectionProperty($injector, 'facets'))
+            ->getValue($injector);
+        $results = [new Result(
+            $registry->get($facet::class) === $facet,
+            'Constructor injection retains the exact hydrated facet instance.'
+        )];
+        $duplicateRejected = false;
+        try {
+            $this->object->addFacet(clone $facet);
+        } catch (FacetException) {
+            $duplicateRejected = true;
+        }
+        $results[] = new Result(
+            $duplicateRejected && $registry->get($facet::class) === $facet,
+            'Duplicate types fail while preserving the original facet.'
+        );
+        return $results;
+    }
 
     public function __construct()
     {

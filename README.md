@@ -20,6 +20,7 @@ routes, reports them and resolves an HTTP or console error response.
 - [Runtime Flow](#runtime-flow)
 - [Install](#install)
 - [Quick Start](#quick-start)
+- [Hydrated facets](#hydrated-facets)
 - [XML Configuration](#xml-configuration)
 - [Extension Points](#extension-points)
 - [Core Types](#core-types)
@@ -111,6 +112,32 @@ For CLI flows, the final process exit code can be inspected with:
 ```php
 $code = $stderr->getExitCode();
 ```
+
+## Hydrated facets
+
+Use `addFacet(Facet $facet): void` to register an application dependency that
+has already been constructed and hydrated. Its class must implement
+`Lucinda\MVC\Facet`. The front controller retains the same instance and makes
+it available to constructor injection under its concrete class name.
+
+Register facets immediately after constructing the error front controller,
+before the first exception is handled. PHP error handlers are activated by the
+constructor; this method keeps that existing activation behavior.
+
+```php
+$stderr->addFacet($configuration);
+```
+
+Error controllers and view resolvers can declare the configuration's concrete
+class as a constructor parameter. Services passed directly to the front
+controller, including `DisplayErrors`, receive their dependencies directly
+when the application constructs them.
+
+Registration returns no value and does not clone, construct or parse the facet.
+Registering a concrete type twice throws
+`Lucinda\MVC\Exceptions\FacetException` and preserves the original instance.
+Framework-created facets retain their normal lifecycle; use application-specific
+types for dependencies supplied during startup.
 
 ## XML Configuration
 
